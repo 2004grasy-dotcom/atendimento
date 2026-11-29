@@ -9,7 +9,7 @@ class SuporteChat {
     this.textInput = document.getElementById('chat-input');
     this.newMessagesPill = document.getElementById('new-messages-pill');
 
-    this.botAvatar = '/images/leticia.jpg';
+    this.botAvatar = '/images/leticia.jpg?v=2';
     this.buyerData = null;
     this.isAIMode = false;
     this.audioEnabled = true;
