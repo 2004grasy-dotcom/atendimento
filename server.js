@@ -754,6 +754,15 @@ app.get('/api/export/csv', (req, res) => {
   res.send(csvContent);
 });
 
+function getSiblingHost(req) {
+  const host = (req.hostname || '').toLowerCase();
+  const isSuporte = host.includes('suporte');
+  const suffix = host.includes('-oficial') ? '-oficial' : '';
+  return isSuporte
+    ? `https://atendimento-leticia${suffix}.up.railway.app`
+    : `https://suporte-leticia${suffix}.up.railway.app`;
+}
+
 // ==========================================
 // INTEGRAÇÃO UNIVERSAL DE WEBHOOKS (KIWIFY / LASTLINK / CACTUS / CAKTO)
 // ==========================================
@@ -979,8 +988,7 @@ app.post([
 
     // Sincronização automática entre os dois serviços (atendimento <-> suporte)
     if (!req.headers['x-forwarded-sync']) {
-      const isSuporte = req.hostname && req.hostname.toLowerCase().includes('suporte');
-      const targetHost = isSuporte ? 'https://atendimento-leticia.up.railway.app' : 'https://suporte-leticia.up.railway.app';
+      const targetHost = getSiblingHost(req);
       fetch(`${targetHost}/api/webhooks`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-forwarded-sync': 'true' },
@@ -1028,8 +1036,7 @@ app.post('/api/suporte/verificar', async (req, res) => {
 
     // 2. Se ainda não encontrou e a requisição veio sem flag interna, consulta o serviço irmão
     if (!comprador && !req.headers['x-internal-lookup']) {
-      const isSuporte = req.hostname && req.hostname.toLowerCase().includes('suporte');
-      const targetHost = isSuporte ? 'https://atendimento-leticia.up.railway.app' : 'https://suporte-leticia.up.railway.app';
+      const targetHost = getSiblingHost(req);
       try {
         const remoteRes = await fetch(`${targetHost}/api/suporte/verificar`, {
           method: 'POST',
