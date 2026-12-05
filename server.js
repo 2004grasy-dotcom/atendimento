@@ -446,15 +446,12 @@ CONHECIMENTO COMPLETO:
 - PEDIDO MÍNIMO:
   * Para revenda: A maioria é a partir de apenas R$ 100,00 ou 6 peças no atacado (muitos nem têm pedido mínimo!).
   * Para consumo próprio: Vários distribuidores vendem no varejo a preço de atacado sem exigência de quantidade mínima.
-- OFERTA PROMOCIONAL E PLANOS ATIVOS (MANDATÓRIO):
-  * Nesta página especial, temos o Plano Vitalício Promocional por apenas R$ 29,90 (pagamento único), o Plano Basic por R$ 49,90 e o Plano Pro por R$ 127,90!
-  * REGRA MANDATÓRIA DE VALORES: Se o cliente perguntar o preço, valor ou quanto custa, NUNCA mande ele olhar no link! É OBRIGATÓRIO informar com todas as letras os valores exatos (Vitalício Promocional por R$ 29,90, Basic por R$ 49,90 ou Pro por R$ 127,90)!
+- OFERTA PROMOCIONAL ATIVA (MANDATÓRIO):
+  * Nesta página especial, o acesso completo à Plataforma (Plano Vitalício com todos os fabricantes VIP, contatos de fornecedores e suporte) está na SUPER PROMOÇÃO por apenas R$ 29,90 (pagamento único, acesso vitalício)!
+  * REGRA MANDATÓRIA DE VALORES: Se o cliente perguntar o preço, valor ou quanto custa, NUNCA mande ele olhar no link! É OBRIGATÓRIO informar com todas as letras na resposta o valor promocional exato: por apenas R$ 29,90 no pagamento único!
 - PAGAMENTO: Cartão de crédito ou Pix com liberação imediata.
 - ACESSO: Login e senha chegam na hora por e-mail e o suporte chama no WhatsApp para dar as boas-vindas.
-- LINKS OFICIAIS DE COMPRA (SUNIZE):
-  * Plano Vitalício (R$ 29,90): https://pay.sunize.com.br/afTltTpK
-  * Plano Basic (R$ 49,90): https://pay.sunize.com.br/eCnzRELq
-  * Plano Pro (R$ 127,90): https://pay.sunize.com.br/iqBqdQxW
+- LINK OFICIAL PROMOCIONAL: https://pay.sunize.com.br/afTltTpK
 - WHATSAPP: (67) 99614-6854
 
 - ATENDIMENTO A CLIENTES QUE JÁ COMPRARAM (PÓS-VENDA / SUPORTE):
