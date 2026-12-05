@@ -7,8 +7,23 @@
     "bubbleColor": "#F3F4F6",
     "bubbleTextColor": "#1F2937",
     "companyWhatsapp": "5567996146854",
-    "checkoutUrl": "https://lastlink.com/p/C7A556515/checkout-payment/",
-    "checkoutButtonText": "💳 Acessar Cadastro Promocional (R$ 29,90)",
+    "checkoutUrl": "https://pay.sunize.com.br/afTltTpK",
+    "checkoutButtonText": "💳 Plano Vitalício (R$ 29,90)",
+    "checkoutPlans": [
+      {
+        "label": "💳 Plano Vitalício Promocional (R$ 29,90)",
+        "url": "https://pay.sunize.com.br/afTltTpK"
+      },
+      {
+        "label": "🔵 Plano Basic (R$ 49,90)",
+        "url": "https://pay.sunize.com.br/eCnzRELq"
+      },
+      {
+        "id": "pro",
+        "label": "🟡 Plano Pro (R$ 127,90)",
+        "url": "https://pay.sunize.com.br/iqBqdQxW"
+      }
+    ],
     "flowType": "promocao",
     "promoPrice": "R$ 29,90",
     "geminiApiKey": "",
@@ -150,12 +165,24 @@
     {
       "id": "step_link_checkout",
       "type": "buttons",
-      "content": "**Link:👇**\n\nClique no botão abaixo para preencher seu cadastro com a condição promocional:",
+      "content": "**Links oficiais:** 👇\n\nEscolha o seu plano abaixo para preencher seu cadastro e liberar seu acesso:",
       "options": [
         {
-          "id": "opt_cakto_promo",
-          "label": "💳 Acessar Cadastro Promocional (R$ 29,90)",
-          "url": "https://lastlink.com/p/C7A556515/checkout-payment/",
+          "id": "opt_sunize_vitalicio",
+          "label": "💳 Plano Vitalício Promocional (R$ 29,90)",
+          "url": "https://pay.sunize.com.br/afTltTpK",
+          "nextStepId": "step_final_instrucoes"
+        },
+        {
+          "id": "opt_sunize_basic",
+          "label": "🔵 Plano Basic (R$ 49,90)",
+          "url": "https://pay.sunize.com.br/eCnzRELq",
+          "nextStepId": "step_final_instrucoes"
+        },
+        {
+          "id": "opt_sunize_pro",
+          "label": "🟡 Plano Pro (R$ 127,90)",
+          "url": "https://pay.sunize.com.br/iqBqdQxW",
           "nextStepId": "step_final_instrucoes"
         }
       ]

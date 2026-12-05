@@ -28,6 +28,7 @@ const FLOW_PROMO_FILE = path.join(DATA_DIR, 'flow_promocao_29_90.json');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
 const COMPRADORES_FILE = path.join(DATA_DIR, 'compradores.json');
 const SUPORTE_ATENDIMENTOS_FILE = path.join(DATA_DIR, 'suporte_atendimentos.json');
+const WEBHOOK_LOGS_FILE = path.join(DATA_DIR, 'webhook_logs.json');
 
 // Chave Gemini oficial decodificada e modelos oficiais suportados
 const DEFAULT_GEMINI_API_KEY = Buffer.from('QVEuQWI4Uk42SVBlSWNCSmVucjkzRXBrY1NKMDAzbmFZQ3JTeGV4blN3WWhUUS1GRk1USGc=', 'base64').toString('utf-8');
@@ -445,12 +446,15 @@ CONHECIMENTO COMPLETO:
 - PEDIDO MÍNIMO:
   * Para revenda: A maioria é a partir de apenas R$ 100,00 ou 6 peças no atacado (muitos nem têm pedido mínimo!).
   * Para consumo próprio: Vários distribuidores vendem no varejo a preço de atacado sem exigência de quantidade mínima.
-- OFERTA PROMOCIONAL ATIVA (MANDATÓRIO):
-  * Nesta página especial, o acesso completo à Plataforma (Plano Pro com todos os fabricantes VIP, contatos de fornecedores e suporte) está na SUPER PROMOÇÃO por apenas R$ 29,90 (pagamento único, acesso vitalício)!
-  * REGRA MANDATÓRIA DE VALORES: Se o cliente perguntar o preço, valor ou quanto custa, NUNCA mande ele olhar no link! É OBRIGATÓRIO informar com todas as letras na resposta o valor promocional exato: por apenas R$ 29,90 no pagamento único!
+- OFERTA PROMOCIONAL E PLANOS ATIVOS (MANDATÓRIO):
+  * Nesta página especial, temos o Plano Vitalício Promocional por apenas R$ 29,90 (pagamento único), o Plano Basic por R$ 49,90 e o Plano Pro por R$ 127,90!
+  * REGRA MANDATÓRIA DE VALORES: Se o cliente perguntar o preço, valor ou quanto custa, NUNCA mande ele olhar no link! É OBRIGATÓRIO informar com todas as letras os valores exatos (Vitalício Promocional por R$ 29,90, Basic por R$ 49,90 ou Pro por R$ 127,90)!
 - PAGAMENTO: Cartão de crédito ou Pix com liberação imediata.
 - ACESSO: Login e senha chegam na hora por e-mail e o suporte chama no WhatsApp para dar as boas-vindas.
-- LINK OFICIAL PROMOCIONAL: https://lastlink.com/p/C7A556515/checkout-payment/
+- LINKS OFICIAIS DE COMPRA (SUNIZE):
+  * Plano Vitalício (R$ 29,90): https://pay.sunize.com.br/afTltTpK
+  * Plano Basic (R$ 49,90): https://pay.sunize.com.br/eCnzRELq
+  * Plano Pro (R$ 127,90): https://pay.sunize.com.br/iqBqdQxW
 - WHATSAPP: (67) 99614-6854
 
 - ATENDIMENTO A CLIENTES QUE JÁ COMPRARAM (PÓS-VENDA / SUPORTE):
@@ -764,10 +768,11 @@ function getSiblingHost(req) {
 }
 
 // ==========================================
-// INTEGRAÇÃO UNIVERSAL DE WEBHOOKS (KIWIFY / LASTLINK / CACTUS / CAKTO)
+// INTEGRAÇÃO UNIVERSAL DE WEBHOOKS (SUNIZE / KIWIFY / LASTLINK / CACTUS / CAKTO)
 // ==========================================
 app.get([
   '/api/webhooks',
+  '/api/webhooks/sunize',
   '/api/webhooks/kiwify',
   '/api/webhooks/lastlink',
   '/api/webhooks/last-link',
@@ -777,8 +782,48 @@ app.get([
   res.status(200).json({ success: true, message: 'Webhook endpoint online e pronto para receber notificações.' });
 });
 
+app.get('/api/webhooks/logs', (req, res) => {
+  const logs = readJSON(WEBHOOK_LOGS_FILE, []);
+  res.json({ total: logs.length, logs });
+});
+
+function extractEmailFromWebhook(item, payload) {
+  const candidates = [
+    item && item.customer && (item.customer.email || item.customer.Email || item.customer.mail),
+    item && item.Customer && (item.Customer.email || item.Customer.Email || item.Customer.mail),
+    item && item.buyer && (item.buyer.email || item.buyer.Email || item.buyer.mail),
+    item && item.Buyer && (item.Buyer.email || item.Buyer.Email || item.Buyer.mail),
+    item && item.client && (item.client.email || item.client.Email || item.client.mail),
+    item && item.Client && (item.Client.email || item.Client.Email || item.Client.mail),
+    item && item.member && (item.member.email || item.member.Email),
+    item && item.Member && (item.Member.email || item.Member.Email),
+    item && item.comprador && (item.comprador.email || item.comprador.Email),
+    item && item.Comprador && (item.Comprador.email || item.Comprador.Email),
+    payload && payload.data && payload.data.customer && (payload.data.customer.email || payload.data.customer.Email),
+    payload && payload.data && payload.data.Customer && (payload.data.Customer.email || payload.data.Customer.Email),
+    payload && payload.data && payload.data.buyer && (payload.data.buyer.email || payload.data.buyer.Email),
+    payload && payload.data && payload.data.client && (payload.data.client.email || payload.data.client.Email),
+    payload && payload.customer && (payload.customer.email || payload.customer.Email || payload.customer.mail),
+    payload && payload.Customer && (payload.Customer.email || payload.Customer.Email || payload.Customer.mail),
+    payload && payload.buyer && (payload.buyer.email || payload.buyer.Email || payload.buyer.mail),
+    payload && payload.Buyer && (payload.Buyer.email || payload.Buyer.Email || payload.Buyer.mail),
+    payload && payload.client && (payload.client.email || payload.client.Email || payload.client.mail),
+    payload && payload.Client && (payload.Client.email || payload.Client.Email || payload.Client.mail),
+    item && (item.email || item.Email || item.buyer_email || item.customer_email || item.client_email),
+    payload && (payload.email || payload.Email || payload.buyer_email || payload.customer_email || payload.client_email)
+  ];
+
+  for (const c of candidates) {
+    if (typeof c === 'string' && c.trim().includes('@')) {
+      return c.trim().toLowerCase();
+    }
+  }
+  return '';
+}
+
 app.post([
   '/api/webhooks',
+  '/api/webhooks/sunize',
   '/api/webhooks/kiwify',
   '/api/webhooks/lastlink',
   '/api/webhooks/last-link',
@@ -787,22 +832,40 @@ app.post([
 ], (req, res) => {
   try {
     const payload = req.body || {};
-    
-    // Identifica evento da Kiwify (webhook_event_type), Lastlink (Event), ou genérico (event)
+
+    // Salva e exibe o corpo cru no log (fundamental para inspecionar payloads da Sunize e demais plataformas)
+    console.log('📦 [WEBHOOK RAW BODY]:', JSON.stringify(payload));
+    if (!req.headers['x-forwarded-sync']) {
+      try {
+        const logs = readJSON(WEBHOOK_LOGS_FILE, []);
+        logs.unshift({
+          receivedAt: new Date().toISOString(),
+          path: req.path,
+          host: req.hostname,
+          body: payload
+        });
+        if (logs.length > 100) logs.length = 100;
+        writeJSON(WEBHOOK_LOGS_FILE, logs);
+      } catch (logErr) {
+        console.warn('Erro ao salvar log cru do webhook:', logErr.message);
+      }
+    }
+
+    // Identifica evento da Kiwify (webhook_event_type), Lastlink (Event), Sunize/genérico (event/type/status)
     const eventName = String(
-      payload.webhook_event_type || 
-      payload.Webhook_Event_Type || 
-      payload.Event || 
-      payload.event || 
-      payload.eventType || 
-      payload.type || 
+      payload.webhook_event_type ||
+      payload.Webhook_Event_Type ||
+      payload.Event ||
+      payload.event ||
+      payload.eventType ||
+      payload.type ||
       ''
     ).trim();
 
-    const isTest = Boolean(payload.IsTest || payload.isTest || payload.test);
-    console.log(`📦 Webhook recebido: Evento="${eventName}", IsTest=${isTest}`);
+    const isTest = Boolean(payload.IsTest || payload.isTest);
+    console.log(`📦 Webhook processando: Evento="${eventName}", IsTest=${isTest}`);
 
-    // Se for teste ou verificação de webhook sem payload útil (ex: ping)
+    // Se for ping/verificação vazia de endpoint
     if (eventName === 'ping' || eventName === 'test' || !payload || Object.keys(payload).length === 0) {
       return res.status(200).json({ success: true, message: 'Webhook ativo e respondendo com sucesso!' });
     }
@@ -810,120 +873,98 @@ app.post([
     const compradores = readJSON(COMPRADORES_FILE, []);
     let alterados = 0;
 
-    // Normaliza objeto de dados (Kiwify envia no root; Lastlink envia em Data; Cakto envia em data)
+    // Normaliza objeto de dados (Kiwify/Sunize podem enviar no root; Lastlink em Data; Cakto/Sunize em data)
     const dataObj = payload.Data || payload.data || payload;
     const items = Array.isArray(dataObj) ? dataObj : [dataObj];
 
     items.forEach(item => {
-      // Objeto do cliente / comprador
-      const customerObj = 
-        item.Customer || item.customer || 
-        item.Buyer || item.buyer || 
-        item.Member || item.member || 
-        item.Comprador || item.comprador || 
-        item.Client || item.client || 
-        payload.Customer || payload.customer || 
-        payload.Buyer || payload.buyer || 
-        item;
+      const customerObj =
+        (item && (item.Customer || item.customer || item.Buyer || item.buyer || item.Client || item.client || item.Member || item.member || item.Comprador || item.comprador)) ||
+        (payload && (payload.Customer || payload.customer || payload.Buyer || payload.buyer || payload.Client || payload.client)) ||
+        item || {};
 
-      const email = String(
-        customerObj.email || customerObj.Email || 
-        customerObj.mail || customerObj.Mail || 
-        item.email || item.Email || 
-        payload.email || payload.Email || 
-        item.buyer_email || payload.buyer_email || 
-        ''
-      ).trim().toLowerCase();
+      const email = extractEmailFromWebhook(item, payload);
 
-      // Nome: Kiwify usa Customer.full_name, Lastlink/Cakto usam Name ou Nome
       const name = String(
-        customerObj.full_name || customerObj.Full_name || 
-        customerObj.name || customerObj.Name || 
-        customerObj.nome || customerObj.Nome || 
-        item.name || item.Name || 
-        payload.name || payload.Name || 
+        customerObj.full_name || customerObj.Full_name ||
+        customerObj.name || customerObj.Name ||
+        customerObj.nome || customerObj.Nome ||
+        (item && (item.name || item.Name || item.customer_name || item.buyer_name)) ||
+        payload.name || payload.Name || payload.customer_name ||
         'Cliente'
       ).trim();
 
-      // Telefone: Kiwify usa Customer.mobile, outros usam phone/telefone/cellphone
       const phone = String(
-        customerObj.mobile || customerObj.Mobile || 
-        customerObj.phone || customerObj.Phone || 
-        customerObj.cellphone || customerObj.Cellphone || 
-        customerObj.telefone || customerObj.Telefone || 
-        customerObj.whatsapp || customerObj.Whatsapp || 
-        item.phone || item.Phone || 
-        payload.phone || payload.Phone || 
+        customerObj.mobile || customerObj.Mobile ||
+        customerObj.phone || customerObj.Phone ||
+        customerObj.cellphone || customerObj.Cellphone ||
+        customerObj.telefone || customerObj.Telefone ||
+        customerObj.whatsapp || customerObj.Whatsapp ||
+        (item && (item.phone || item.Phone)) ||
+        payload.phone || payload.Phone ||
         ''
       ).trim();
 
-      // Produto: Kiwify usa Product.product_name e Product.product_id
-      const productObj = 
-        item.Product || item.product || 
-        payload.Product || payload.product || 
-        item.Plan || item.plan || 
-        payload.Plan || payload.plan || 
+      const productObj =
+        (item && (item.Product || item.product || item.Plan || item.plan)) ||
+        (payload && (payload.Product || payload.product || payload.Plan || payload.plan)) ||
         {};
 
       let productName = 'Plataforma de Fornecedores + Grupo VIP';
       if (productObj.product_name || productObj.Product_name) {
         productName = productObj.product_name || productObj.Product_name;
-      } else if (Array.isArray(item.Products) && item.Products.length > 0) {
+      } else if (item && Array.isArray(item.Products) && item.Products.length > 0) {
         productName = item.Products[0].Name || item.Products[0].name || productName;
       } else if (Array.isArray(payload.Products) && payload.Products.length > 0) {
         productName = payload.Products[0].Name || payload.Products[0].name || productName;
       } else if (productObj.name || productObj.Name || productObj.title || productObj.Title) {
         productName = productObj.name || productObj.Name || productObj.title || productObj.Title;
+      } else if ((item && item.product_name) || payload.product_name) {
+        productName = (item && item.product_name) || payload.product_name;
       }
 
       const eventLower = eventName.toLowerCase();
       const statusLower = String(
-        payload.order_status || 
-        payload.Order_Status || 
-        item.order_status || 
-        item.Status || 
-        item.status || 
-        payload.Status || 
-        payload.status || 
-        item.transaction_status || 
+        payload.order_status ||
+        payload.Order_Status ||
+        payload.payment_status ||
+        payload.transaction_status ||
+        (item && (item.order_status || item.payment_status || item.transaction_status || item.Status || item.status || item.event)) ||
+        payload.Status ||
+        payload.status ||
         ''
       ).toLowerCase();
-      const actionLower = String(item.Action || item.action || payload.Action || payload.action || '').toLowerCase();
+      const actionLower = String((item && (item.Action || item.action)) || payload.Action || payload.action || '').toLowerCase();
+      const combinedSignals = `${eventLower} | ${statusLower}`;
 
-      // Eventos de aprovação / liberação de acesso (Kiwify, Lastlink, Cakto)
-      const isApproved = 
-        eventLower === 'order_approved' || 
-        eventLower === 'subscription_renewed' || 
-        eventLower.includes('confirmed') || 
-        eventLower.includes('started') || 
-        eventLower.includes('approved') || 
-        eventLower.includes('aprov') || 
-        eventLower.includes('paid') || 
-        eventLower.includes('complete') || 
-        (eventLower.includes('product_access') && actionLower === 'add') || 
-        statusLower === 'paid' || 
-        statusLower.includes('aprov') || 
-        statusLower.includes('paid') || 
-        statusLower.includes('pago') || 
-        statusLower.includes('succeeded') || 
-        statusLower.includes('active');
+      // Eventos de cancelamento / reembolso / revogação de acesso (Sunize, Kiwify, Lastlink, Cakto)
+      const isRevocation =
+        combinedSignals.includes('refund') ||
+        combinedSignals.includes('reembols') ||
+        combinedSignals.includes('chargeback') ||
+        combinedSignals.includes('chargedback') ||
+        combinedSignals.includes('cancel') ||
+        eventLower.includes('ended') ||
+        eventLower.includes('expired') ||
+        (eventLower.includes('product_access') && actionLower === 'remove');
 
-      // Eventos de cancelamento / reembolso / revogação de acesso (Kiwify, Lastlink, Cakto)
-      const isRevocation = 
-        eventLower === 'order_refunded' || 
-        eventLower === 'chargeback' || 
-        eventLower === 'subscription_canceled' || 
-        eventLower.includes('refund') || 
-        eventLower.includes('chargeback') || 
-        eventLower.includes('canceled') || 
-        eventLower.includes('cancelled') || 
-        eventLower.includes('ended') || 
-        eventLower.includes('expired') || 
-        (eventLower.includes('product_access') && actionLower === 'remove') || 
-        statusLower.includes('refund') || 
-        statusLower.includes('chargeback') || 
-        statusLower.includes('chargedback') || 
-        statusLower.includes('cancel');
+      // Eventos de aprovação / liberação de acesso (Sunize, Kiwify, Lastlink, Cakto)
+      const isApproved = !isRevocation && (
+        combinedSignals.includes('aprovad') ||
+        combinedSignals.includes('approved') ||
+        combinedSignals.includes('paid') ||
+        combinedSignals.includes('pago') ||
+        eventLower === 'order_approved' ||
+        eventLower === 'subscription_renewed' ||
+        eventLower.includes('confirmed') ||
+        eventLower.includes('started') ||
+        eventLower.includes('aprov') ||
+        eventLower.includes('complete') ||
+        (eventLower.includes('product_access') && actionLower === 'add') ||
+        statusLower.includes('aprov') ||
+        statusLower.includes('succeeded') ||
+        statusLower.includes('active')
+      );
 
       // Ignora e-mails de teste example.com
       if (!email || email.endsWith('@example.com') || email.includes('example.com')) {
@@ -934,38 +975,52 @@ app.post([
       }
 
       // Identifica a plataforma de origem
-      let platformSource = 'webhook';
+      let platformSource = 'sunize';
       if (payload.webhook_event_type || payload.order_status || (payload.Customer && payload.Customer.full_name)) {
         platformSource = 'kiwify';
       } else if (payload.Event || (payload.Data && payload.Data.Buyer)) {
         platformSource = 'lastlink';
-      } else if (payload.event && payload.data && payload.data.customer) {
+      } else if (payload.event && payload.data && payload.data.customer && !JSON.stringify(payload).toLowerCase().includes('sunize')) {
         platformSource = 'cakto';
       }
 
       const existingIdx = compradores.findIndex(c => c.email && c.email.toLowerCase() === email);
 
       if (isRevocation) {
-        // Marca status como cancelado/reembolsado para revogar acesso
         if (existingIdx >= 0) {
           compradores[existingIdx].status = 'refunded';
           compradores[existingIdx].updatedAt = new Date().toISOString();
           alterados++;
-          console.log(`🚫 [${platformSource}] Acesso revogado por reembolso/cancelamento: ${email}`);
+        } else {
+          compradores.unshift({
+            id: payload.order_id || payload.id || 'rev_' + Date.now().toString(36),
+            name: name,
+            email: email,
+            phone: phone,
+            product: productName,
+            status: 'refunded',
+            amount: 0,
+            paidAt: new Date().toISOString(),
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            source: platformSource
+          });
+          alterados++;
         }
+        console.log(`🚫 [${platformSource}] Acesso revogado por reembolso/cancelamento: ${email}`);
       } else if (isApproved) {
         if (isTest) {
           console.log(`🧪 [${platformSource}] Evento de teste validado com sucesso: ${email}`);
         } else {
           const buyerData = {
-            id: payload.order_id || (productObj.product_id ? `${productObj.product_id}_${Date.now()}` : null) || item.Id || item.id || payload.Id || payload.id || 'compra_' + Date.now().toString(36),
+            id: payload.order_id || (productObj.product_id ? `${productObj.product_id}_${Date.now()}` : null) || (item && (item.Id || item.id)) || payload.Id || payload.id || 'compra_' + Date.now().toString(36),
             name: name,
             email: email,
             phone: phone,
             product: productName,
             status: 'paid',
-            amount: item.Price || item.price || item.Amount || item.amount || payload.Amount || payload.amount || (payload.Commissions ? (payload.Commissions.charge_amount / 100) : 29.90),
-            paidAt: item.CreatedAt || item.createdAt || payload.CreatedAt || payload.createdAt || new Date().toISOString(),
+            amount: (item && (item.Price || item.price || item.Amount || item.amount)) || payload.Amount || payload.amount || payload.value || (payload.Commissions ? (payload.Commissions.charge_amount / 100) : 29.90),
+            paidAt: (item && (item.CreatedAt || item.createdAt)) || payload.CreatedAt || payload.createdAt || new Date().toISOString(),
             createdAt: existingIdx >= 0 ? compradores[existingIdx].createdAt : new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             source: platformSource
