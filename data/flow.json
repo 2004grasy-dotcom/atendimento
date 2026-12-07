@@ -105,7 +105,7 @@
       "id": "step_plano_essencial_img",
       "type": "image",
       "content": "Imagem do Plano Essencial",
-      "imageUrl": "https://s3.typebotstorage.com/public/workspaces/cm5lrx2mv0003dr9z90qztvzu/typebots/itpv7wbdipjbm3bxd7ervs8s/blocks/z4maw91ej9531hb2zxls0c3v?v=1781701027456",
+      "imageUrl": "/images/plano_essencial_vitalicio.jpg",
       "delay": 2000,
       "nextStepId": "step_plano_pro_txt"
     },
@@ -120,7 +120,7 @@
       "id": "step_plano_pro_img",
       "type": "image",
       "content": "Imagem do Plano Pro",
-      "imageUrl": "https://s3.typebotstorage.com/public/workspaces/cm5lrx2mv0003dr9z90qztvzu/typebots/itpv7wbdipjbm3bxd7ervs8s/blocks/n5eg38zfzk1lq6n9pgfqkbw0?v=1781955443060",
+      "imageUrl": "/images/plano_pro_vitalicio.jpg",
       "delay": 3000,
       "nextStepId": "step_audio_2"
     },
