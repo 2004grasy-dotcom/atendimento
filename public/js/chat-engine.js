@@ -103,6 +103,11 @@ class TypebotChat {
     if (savedHtml && savedStep) {
       try {
         this.chatContainer.innerHTML = savedHtml;
+        if (this.flow && this.flow.settings && this.flow.settings.botAvatar) {
+          this.chatContainer.querySelectorAll('img[src*="/images/leticia.jpg"]').forEach(img => {
+            img.src = this.flow.settings.botAvatar;
+          });
+        }
         this.answers = savedAnswers ? JSON.parse(savedAnswers) : {};
         this.currentStepId = savedStep;
         this.scrollToBottom();
