@@ -102,12 +102,18 @@ class TypebotChat {
 
     if (savedHtml && savedStep) {
       try {
-        this.chatContainer.innerHTML = savedHtml;
+        let updatedHtml = savedHtml
+          .replace(/https:\/\/s3\.typebotstorage\.com\/[^\s"'<>]*z4maw91ej9531hb2zxls0c3v[^\s"'<>]*/g, '/images/plano_essencial_vitalicio.jpg')
+          .replace(/https:\/\/s3\.typebotstorage\.com\/[^\s"'<>]*n5eg38zfzk1lq6n9pgfqkbw0[^\s"'<>]*/g, '/images/plano_pro_vitalicio.jpg')
+          .replace(/\/audio\/audio_explicacao_planos\.mp3(?!\?v=2)/g, '/audio/audio_explicacao_planos.mp3?v=2');
+
+        this.chatContainer.innerHTML = updatedHtml;
         if (this.flow && this.flow.settings && this.flow.settings.botAvatar) {
           this.chatContainer.querySelectorAll('img[src*="/images/leticia.jpg"]').forEach(img => {
             img.src = this.flow.settings.botAvatar;
           });
         }
+        sessionStorage.setItem('typebot_history_html', this.chatContainer.innerHTML);
         this.answers = savedAnswers ? JSON.parse(savedAnswers) : {};
         this.currentStepId = savedStep;
         this.scrollToBottom();
