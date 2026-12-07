@@ -105,7 +105,7 @@
       "id": "step_plano_essencial_img",
       "type": "image",
       "content": "Imagem do Plano Essencial",
-      "imageUrl": "/images/plano_essencial_vitalicio.jpg",
+      "imageUrl": "/images/plano_essencial_vitalicio.jpg?v=2",
       "delay": 2000,
       "nextStepId": "step_plano_pro_txt"
     },
@@ -120,7 +120,7 @@
       "id": "step_plano_pro_img",
       "type": "image",
       "content": "Imagem do Plano Pro",
-      "imageUrl": "/images/plano_pro_vitalicio.jpg",
+      "imageUrl": "/images/plano_pro_vitalicio.jpg?v=2",
       "delay": 3000,
       "nextStepId": "step_audio_2"
     },
