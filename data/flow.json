@@ -128,7 +128,7 @@
       "id": "step_audio_2",
       "type": "audio",
       "content": "Áudio explicativo dos planos",
-      "audioUrl": "/audio/audio_explicacao_planos.mp3",
+      "audioUrl": "/audio/audio_explicacao_planos.mp3?v=2",
       "delay": 5000,
       "nextStepId": "step_categorias_txt"
     },
